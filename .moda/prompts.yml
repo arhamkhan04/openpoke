@@ -1,0 +1,6 @@
+version: 1
+prompt_paths:
+  - "prompts/**/*.prompt.md"
+  - "prompts/**/*.prompt.json"
+  - "prompts/**/*.prompt.yaml"
+  - "prompts/**/*.prompt.yml"

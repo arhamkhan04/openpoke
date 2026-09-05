@@ -1,0 +1,34 @@
+# Managed by Moda Automate. Keeps the synced harness graph in lockstep with
+# the default branch. Authenticates with GitHub OIDC (no stored Moda API key).
+#
+# What leaves the runner: Moda builds a bounded, secret-redacted source snapshot
+# (source/config/prompt/skill/eval/deployment files only, size-capped) and
+# uploads it to Moda's hosted analyzer over the OIDC-authenticated exchange.
+# No other repository content is transmitted.
+name: Moda Sync
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch: {}
+
+concurrency:
+  group: moda-sync-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Analyze and sync harness (OIDC)
+        env:
+          MODA_GHA_AUDIENCE: "https://moda.dev/github-actions"
+        run: npx -y @moda-ai/cli@1.25.0 harness analyze --github-actions --yes
